@@ -1,0 +1,16 @@
+{
+  "name": "広報スケジュールカレンダー",
+  "short_name": "広報予定",
+  "start_url": "./index.html?launch=app",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
