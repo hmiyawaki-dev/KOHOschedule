@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 検索エンジン（Google検索など）にこのページが載らないようにする設定 -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <title>チームスケジュール</title>
+
+  <!-- ===== Android向け（manifest.jsonの読み込み） ===== -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2563eb">
+
+  <!-- ===== iPhone / iPad（Safari）向けの設定 ===== -->
+  <!-- ホーム画面に追加したときのアイコン画像 -->
+  <link rel="apple-touch-icon" href="./icon.png">
+  <!-- ホーム画面から開いたときに「独立アプリモード（standalone）」で起動させる -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="スケジュール">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- PCブラウザのタブ用ファビコン -->
+  <link rel="icon" type="image/png" href="./icon.png">
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 28px 22px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .app-icon {
+      width: 84px;
+      height: 84px;
+      border-radius: 18px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .subtitle {
+      margin: 0 0 22px;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    .open-btn {
+      display: inline-block;
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .open-btn:active {
+      background: #1d4ed8;
+    }
+
+    /* ホーム画面追加ガイド */
+    .guide-box {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    .guide-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0 0 10px;
+      text-align: center;
+    }
+    .guide-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .guide-item strong {
+      display: block;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .note {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    /* 自動転送中の表示 */
+    .redirect-view {
+      display: none;
+      padding: 20px 0;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 14px;
+      border: 4px solid #cbd5e1;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fallback-link {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 13px;
+      color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card">
+    <img src="./icon.png" alt="アプリアイコン" class="app-icon">
+    <h1>チームスケジュール</h1>
+
+    <!-- ① 通常のブラウザで開いたときの表示（ホーム画面登録用の待機画面） -->
+    <div id="setupView">
+      <p class="subtitle">
+        このページをホーム画面に追加すると、<br>
+        次回からアイコンをタップするだけでアプリが開きます。
+      </p>
+
+      <a id="openAppBtn" href="#" class="open-btn">今すぐスケジュールを開く</a>
+
+      <div class="guide-box">
+        <p class="guide-title">📱 ホーム画面への追加手順</p>
+
+        <div class="guide-item">
+          <strong>iPhone / iPad（Safari）</strong>
+          画面下の共有ボタン（□に↑）をタップ →「ホーム画面に追加」→「追加」
+        </div>
+
+        <div class="guide-item">
+          <strong>Android（Chrome）</strong>
+          右上のメニュー（⋮）をタップ →「ホーム画面に追加」または「アプリをインストール」
+        </div>
+
+        <div class="note">
+          ※職場の Google Workspace アカウントでログインしたブラウザからご利用ください。
+        </div>
+      </div>
+    </div>
+
+    <!-- ② ホーム画面のアイコンから起動したときの表示（自動転送中） -->
+    <div id="redirectView" class="redirect-view">
+      <div class="spinner"></div>
+      <p class="subtitle" style="margin-bottom:0;">スケジュールを開いています...</p>
+      <a id="fallbackLink" href="#" class="fallback-link">自動で開かない場合はこちら</a>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ========================================================================
+     * ▼▼▼ ここをデプロイした GAS ウェブアプリの URL に書き換えてください ▼▼▼
+     * ========================================================================
+     */
+    const GAS_APP_URL = 'https://script.google.com/macros/s/ここにデプロイIDを貼り付け/exec';
+
+    // リンク先にGASのURLをセット
+    document.getElementById('openAppBtn').href = GAS_APP_URL;
+    document.getElementById('fallbackLink').href = GAS_APP_URL;
+
+    /**
+     * 「ホーム画面のアイコンから起動されたか」を判定する関数
+     * 1. iOS Safari のホーム画面起動：window.navigator.standalone === true
+     * 2. Android / モダンブラウザのアプリ起動：display-mode: standalone
+     * 3. manifest.json の start_url 経由：URL末尾に ?launch=app が付いている
+     */
+    function isLaunchedFromHomeScreen() {
+      const isIosStandalone = window.navigator.standalone === true;
+      const isDisplayStandalone = window.matchMedia('(display-mode: standalone)').matches;
+      const hasLaunchParam = new URLSearchParams(window.location.search).get('launch') === 'app';
+      return isIosStandalone || isDisplayStandalone || hasLaunchParam;
+    }
+
+    if (isLaunchedFromHomeScreen()) {
+      // ホーム画面起動時：案内画面を隠してローディングを表示し、GASへ自動転送
+      document.getElementById('setupView').style.display = 'none';
+      document.getElementById('redirectView').style.display = 'block';
+
+      // 履歴を残さず転送（戻るボタンで転送ページにループしないようにする）
+      window.location.replace(GAS_APP_URL);
+    }
+  </script>
+</body>
+</html>
